@@ -472,6 +472,7 @@
 
     <script>
         const RPC_URL = 'https://rpc.veritynetwork.io';
+        const INDEXER_API_URL = 'https://indexer-api.veritynetwork.io';
         let totalTxCount = 0;
         let currentBlockData = {};
         
@@ -660,9 +661,16 @@
                 }
             }
             
-            totalTxCount = Math.max(totalTxCount, txTotal);
-            document.getElementById('totalTxs').textContent = totalTxCount;
             document.getElementById('recentBlocks').innerHTML = blocksHtml.join('');
+
+try {
+    const historyRes = await fetch(`${INDEXER_API_URL}/history`);
+    const historyData = await historyRes.json();
+    document.getElementById('totalTxs').textContent = historyData.totalTxCount;
+} catch (err) {
+    console.error('Indexer fetch failed:', err);
+    document.getElementById('totalTxs').textContent = totalTxCount;
+}
         }
         
         // Close modal on outside click
